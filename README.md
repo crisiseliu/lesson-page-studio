@@ -1,10 +1,14 @@
-# Lesson Page Studio
+# Lesson Page Studio（一键制作自学课程）
 
 在**已有的**单页自包含学习站上，流水线式生产新课页面、学习记录卡与宣传海报，并发布到 EdgeOne Pages 与 Git 托管（Vercel 等）。
 
+面向**考研、考公、职业资格证书**等自学人群的成套课程生产；v2.6 起内置**变现模块**——课程交付后主动询问是否收费，并引导完成 Paddle（海外）/ 爱发电（国内）等收款设置。
+
+**线上示例站**：<https://drowsyhse.com>（CSP Daily Learning）——OSHA 30 职业安全证书双语课程包，本技能全部能力的线上成品，想知道产物长什么样直接看它。
+
 适用于任何"一课一个 HTML、内联 CSS/JS、Canvas 导出"的静态学习站，不限主题。
 
-仓库：<https://github.com/crisiseliu/lesson-page-studio> ｜ 版本：v2.5.0 ｜ 许可：MIT
+仓库：<https://github.com/crisiseliu/lesson-page-studio> ｜ 版本：v2.6.0 ｜ 许可：MIT
 
 ---
 
@@ -67,6 +71,21 @@ python curriculum/inject_cert_card.py  --index <站点>/index.html --slug <id> \
 分享卡二维码在浏览器端离线生成；错题本自动收集课页与每日一题的错题，答对三次毕业，
 可选 `engagement.wrongbook.sync=true` 开启跨设备同步（只放 anon key）。
 都不依赖 CDN / Node / Python 库，不含任何凭据。契约与升级见 `references/engagement_spec.md`。
+
+---
+
+## v2.6 变现模块（Monetization）
+
+课程交付上线后，AI 会**主动询问一次**是否需要收费；要收费就按 `references/monetization.md` 引导走完设置：
+
+| 场景 | 推荐渠道 | 流程要点 |
+|---|---|---|
+| 海外学员、正经卖课 | **Paddle**（MoR，代缴增值税/销售税） | 注册 → 业务资料 → 产品与价格（`pri_…`）→ **域名审批** → Checkout Link 零代码跳转或 Paddle.js overlay → sandbox 测试 → 切 live |
+| 海外学员、轻量起步 | Gumroad / Ko-fi | 注册即用，课程包 zip 直接挂售或打赏 |
+| 国内学员 | **爱发电（afdian.net）** | 实名认证 → 赞助档位/单品 → 拿链接贴进课程页 → 网页挂件 → 支付宝提现 |
+| 国内数字商品 | 面包多 | 实名认证后挂售课程包 |
+
+硬规则：不默认收费、不推销；任何 secret / API key / 提现账号不进页面与仓库；静态站付费解锁是前端标记（君子协议），AI 必须如实告知局限。详见 `references/monetization.md`。
 
 ---
 ---
@@ -157,6 +176,7 @@ lesson-page-studio/
 │   ├── page_spec.md                # 页面结构、锚点、存储键
 │   ├── curriculum_authoring.md     # 课程内容创作标准
 │   ├── engagement_spec.md          # v2.5 游戏化契约（DROWSY_CERT / 分享卡 / 错题本 / 口径 / 坑）
+│   ├── monetization.md             # v2.6 变现模块（Paddle / 爱发电 / 解锁模式 / 合规红线）
 │   ├── poster_spec.md              # 海报 JSON 字段与设计规范
 │   └── deploy_runbook.md           # 发布、验证、故障排查、回滚
 ├── demo/
@@ -213,6 +233,7 @@ v2.5 的错题本同样默认纯本地。只有你显式配置 `engagement.daily
 
 ## 版本
 
+- **2.6.0** —— **变现模块**：中文名「一键制作自学课程」，面向考研、考公、职业资格证书等自学人群；课程交付后主动询问是否收费，按 `references/monetization.md` 引导完成 Paddle（海外，MoR + 域名审批 + Checkout Link / Paddle.js）与爱发电（国内，档位/单品/挂件）等海内外收款设置，含静态站解锁模式与合规红线；新增线上示例站 drowsyhse.com 展示。
 - **2.5.0** —— **错题本 + 间隔复习**：构建课程包时一键产出 `review.html` + `course-wrongbook.js` + `quiz_index.json` + 可选 `wrongbook_cert.sql`；课页 `#checkBtn`（读 `data-answer` / `data-why-*`）与每日一题 `#dqSubmit` 自动采集错题，首次打开回填本机历史答错记录；答错 1 天、答对 3 天 → 7 天 → 毕业，中途错回 1 天；四统计卡 + 四 tab + 重做 / 移除，中英对照；本地键 `<slug>-wrongbook-items` 按课程隔离，云同步可选且只接受 anon key；`--no-wrongbook` 可单独关闭。自检增至 54 项，课程包真实浏览器 E2E 29/29（采集 / SRS / 回填 / 重做 / 移动端）。
 - **2.4.0** —— **每日一题图片分享卡**：点「生成分享卡」直接产出 1080×1440 PNG（题目 + 四选项 + 作答结果 + 网址 + 二维码），预览弹层可保存 / 复制文字战报 / 长按保存，答案不上卡；二维码由随包落盘的 `qrcode.min.js`（node-qrcode MIT 离线单文件打包）按 `share_url` 运行时同步生成，整数像素对齐保证可扫，不依赖 CDN / Node / Python 库、不含凭据；`window.DROWSY_DAILY_CONFIG` 参数化品牌与落地页。生产站与技能包共用同一份卡片脚本。自检增至 42 项，生产站 E2E 29/29、课程包 E2E 18/18（二维码均真实反解验证）。
 - **2.3.0** —— **游戏化注入层**：构建课程包时一键生成热力图/streak 冻结/徽章、每日一题（中英对照题池 + 战报）、关卡地图（按领域分段蛇形路径 / Boss / 双视图）；三件套按 `window.DROWSY_CERT` 参数化、按 slug 隔离、自包含零改生产站；修正 `STUDY_DAYS_KEY` 与 `CERT_SLUG` 两个模板 bug；自检增至 35 项，真实浏览器 E2E 29/29。
